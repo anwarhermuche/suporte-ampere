@@ -2,6 +2,7 @@
 
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.tools import tool
+from langgraph.constants import TAG_NOSTREAM
 from pydantic import BaseModel
 from typesafe_sdk import Choice, Noul, SystemOneResponse
 
@@ -195,6 +196,15 @@ def test_trabalhador_na_openai_desliga_o_raciocinio_para_aceitar_temperatura_zer
     assert na_openai.temperature == 0
     assert na_groq.reasoning_effort is None
     assert na_groq.temperature < 1e-6  # o ChatGroq troca o 0 por 1e-08
+
+
+def test_trabalhador_fica_fora_do_stream_do_chat():
+    # Na OpenAI, a saída estruturada chega como texto (json_schema), não como tool call: sem
+    # a tag, o filtro do self-querying, que roda dentro do nó agente, aparecia no chat.
+    base = {"modelos_falsos": False, "openai_api_key": "x", "groq_api_key": "y"}
+    for provedor in ("openai", "groq"):
+        trabalhador = FabricaDeModelos(Config(**base, provedor_trabalhador=provedor)).trabalhador()
+        assert TAG_NOSTREAM in (trabalhador.tags or [])
 
 
 def test_provedor_desconhecido_e_erro_na_config():

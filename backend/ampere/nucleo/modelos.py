@@ -70,6 +70,9 @@ class FabricaDeModelos:
                     provedor,
                     self.config.modelo_trabalhador,
                     temperature=0,
+                    # Bastidor nunca fala com o Cliente: a tag do LangGraph tira os tokens do
+                    # trabalhador do stream, mesmo quando ele roda dentro do nó agente.
+                    tags=["nostream"],
                     **_sem_raciocinio(provedor),
                 )
         return self._trabalhador
