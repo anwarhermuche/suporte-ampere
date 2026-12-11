@@ -161,6 +161,14 @@ def worker(uma_vez: bool = typer.Option(False, "--uma-vez", help="Esvazia a fila
     rodar_worker(cfg.database_url, montar_executor(cfg), uma_vez=uma_vez)
 
 
+def _ligar_prompts_do_langfuse() -> None:
+    """O eval mede o prompt que está em produção: liga a fonte do Langfuse antes de carregar
+    qualquer prompt (no agente, quem liga é o `Sistema`)."""
+    from ampere.observabilidade.langfuse import Observabilidade
+
+    Observabilidade(config())
+
+
 @evals.command("rag")
 def evals_rag(
     so_retrieval: bool = typer.Option(
@@ -172,6 +180,7 @@ def evals_rag(
     """Recall@5 e MRR por variante (embedder, chunker, reranker, self-querying) e juiz."""
     from ampere.evals.rag import rodar
 
+    _ligar_prompts_do_langfuse()
     relatorio = rodar(config(), so_retrieval=so_retrieval, amostra=amostra)
     if amostra is not None:
         typer.echo("execução parcial (--amostra) não é gravada")
@@ -204,6 +213,7 @@ def evals_calibracao(
     """Juiz contra rótulos humanos: TPR, TNR, matriz, desacordos e Rogan-Gladen com IC."""
     from ampere.evals.calibracao import rodar
 
+    _ligar_prompts_do_langfuse()
     _salvar("juiz", rodar(config(), seed=seed), sem_salvar=sem_salvar)
 
 

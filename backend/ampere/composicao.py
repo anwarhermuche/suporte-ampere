@@ -61,8 +61,8 @@ class Sistema:
     def __init__(self, cfg: Config) -> None:
         self.cfg = cfg
         self.fabrica = FabricaDeModelos(cfg)
+        self.observabilidade = Observabilidade(cfg)  # antes do retriever: liga os prompts
         self.retriever = montar_retriever(cfg, self.fabrica)
-        self.observabilidade = Observabilidade(cfg)
 
     def juiz(self) -> BaseChatModel:
         return self.fabrica.juiz()
