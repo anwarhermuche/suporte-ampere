@@ -55,6 +55,7 @@ Quando uma mudança traz migração nova, o deploy segue a ordem api, worker e f
 | `GROQ_API_KEY` | | sim | | trabalhador |
 | `TYPESAFE_API_KEY` | | sim | | Jev |
 | `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL` | | sim | | sem elas o tracing é no-op |
+| `PROMPTS_DO_LANGFUSE` | | sim | | opcional; `true` (padrão) busca os prompts no Langfuse com o arquivo como fallback, `false` usa só o arquivo (ADR 0011) |
 | `LOGIN_EMAIL` | sim | | | o e-mail da única conta que entra |
 | `LOGIN_SENHA_HASH` | sim | | | só o hash, gerado com `uv run --project backend ampere hash-senha`; a senha não fica no Railway |
 | `SESSAO_HORAS` | sim | | | validade da Sessão; `12` |
@@ -76,6 +77,10 @@ Use variáveis compartilhadas do ambiente para `DATABASE_URL`, `QDRANT_URL`, `EM
 2. Da sua máquina, com as variáveis do serviço injetadas: `railway run --service api -- uv run ampere seed` e `railway run --service api -- uv run ampere ingest`. Isso exige que `DATABASE_URL` e `QDRANT_URL` sejam alcançáveis de fora (domínio público ou TCP proxy do Postgres e do Qdrant), então o primeiro jeito costuma ser mais simples.
 
 Se trocar `EMBEDDER` ou `CHUNKER` depois, rode `ingest` de novo: a coleção do Qdrant é derivada desses dois nomes.
+
+## Prompts no Langfuse, uma vez
+
+Com as chaves do Langfuse no worker, os prompts em produção vêm do Prompt Management dele (rótulo `production`) e o arquivo do código é o fallback (ADR 0011). Suba os prompts uma vez, da sua máquina, com as chaves no `.env`: `uv run --project backend ampere prompts publicar`. Rodar de novo só cria versão nova para o arquivo que mudou. Editou um prompt no Langfuse e gostou? Copie o texto para o arquivo, para o fallback não ficar velho.
 
 ## Conferindo
 

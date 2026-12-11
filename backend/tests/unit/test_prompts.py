@@ -119,4 +119,8 @@ def test_prompt_desconhecido_falha_cedo():
 def test_metadata_do_prompt_para_o_trace():
     prompt = carregar_prompt("agente")
 
-    assert prompt.metadata() == {"prompt_nome": "agente", "prompt_versao": prompt.versao}
+    assert prompt.metadata() == {
+        "prompt_nome": "agente",
+        "prompt_versao": prompt.versao,
+        "prompt_origem": "arquivo",
+    }

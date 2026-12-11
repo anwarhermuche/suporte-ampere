@@ -207,5 +207,43 @@ def evals_calibracao(
     _salvar("juiz", rodar(config(), seed=seed), sem_salvar=sem_salvar)
 
 
+prompts = typer.Typer(
+    help="Prompts no Langfuse, com o arquivo do código como fallback.", no_args_is_help=True
+)
+app.add_typer(prompts, name="prompts")
+
+
+@prompts.command("publicar")
+def prompts_publicar(
+    rotulo: str = typer.Option("production", help="Rótulo que a versão nova recebe."),
+) -> None:
+    """Sobe ao Langfuse cada prompt do código cujo texto mudou, como versão nova com o rótulo."""
+    from ampere.observabilidade.langfuse import Observabilidade
+    from ampere.prompts import NOMES, prompt_do_arquivo
+
+    cliente = Observabilidade(config()).cliente
+    if cliente is None:
+        typer.echo("Sem LANGFUSE_PUBLIC_KEY e LANGFUSE_SECRET_KEY no .env.", err=True)
+        raise typer.Exit(1)
+    for nome in NOMES:
+        local = prompt_do_arquivo(nome)
+        try:
+            atual = cliente.get_prompt(nome, label=rotulo, cache_ttl_seconds=0, max_retries=0)
+        except Exception:
+            atual = None
+        if atual is not None and str(atual.prompt).strip() == local.texto:
+            typer.echo(f"{nome}: igual ao Langfuse (v{atual.version})")
+            continue
+        novo = cliente.create_prompt(
+            name=nome,
+            prompt=local.texto,
+            labels=[rotulo],
+            type="text",
+            config={"versao_no_codigo": local.versao},
+            commit_message=f"ampere/prompts/{nome}.md, versão {local.versao}",
+        )
+        typer.echo(f"{nome}: publicado como v{novo.version} ({rotulo})")
+
+
 if __name__ == "__main__":
     app()

@@ -26,7 +26,7 @@ flowchart TD
     SM --> FIM([resposta])
 ```
 
-A volta ao gerador acontece uma única vez: no caminho `duvida` ela vai para `gerar_resposta`, no caminho `transacao` para `agente`. Na segunda reprovação o grafo escala: abre um Ticket e devolve uma resposta fixa. Respostas fixas (bloqueio e escalada) não passam pelo Guardrail de saída, porque não foram escritas por um modelo. Tudo o que um modelo lê está em [backend/ampere/prompts](backend/ampere/prompts), e tudo o que o Jev decide está em [backend/ampere/regras](backend/ampere/regras), em YAML que qualquer pessoa lê: a pergunta, quando é sim, quando é não e o que acontece quando dispara.
+A volta ao gerador acontece uma única vez: no caminho `duvida` ela vai para `gerar_resposta`, no caminho `transacao` para `agente`. Na segunda reprovação o grafo escala: abre um Ticket e devolve uma resposta fixa. Respostas fixas (bloqueio e escalada) não passam pelo Guardrail de saída, porque não foram escritas por um modelo. Tudo o que um modelo lê está em [backend/ampere/prompts](backend/ampere/prompts) (com o Langfuse configurado, a versão em produção vem do Prompt Management dele e o arquivo é o fallback, [ADR 0011](docs/adr/0011-prompts-no-langfuse-com-arquivo-de-fallback.md)), e tudo o que o Jev decide está em [backend/ampere/regras](backend/ampere/regras), em YAML que qualquer pessoa lê: a pergunta, quando é sim, quando é não e o que acontece quando dispara.
 
 ## A infraestrutura
 
@@ -156,5 +156,6 @@ Também: [frontend](frontend), [tests](backend/tests), [CONTEXT.md](CONTEXT.md) 
 - [0008 Fornecedores atrás de interfaces do projeto, sem reorganizar em camadas](docs/adr/0008-fornecedores-atras-de-interfaces.md)
 - [0009 Avaliação ao vivo pela mesma fila e pelo mesmo stream do chat](docs/adr/0009-avaliacao-ao-vivo-pela-fila.md)
 - [0010 Login com sessão no Postgres e frontend como BFF](docs/adr/0010-login-com-sessao-e-frontend-como-bff.md)
+- [0011 Prompts versionados no Langfuse, com o arquivo do código como fallback](docs/adr/0011-prompts-no-langfuse-com-arquivo-de-fallback.md)
 
 Deploy em produção, com cinco serviços no Railway: [docs/railway.md](docs/railway.md). Licença [MIT](LICENSE).

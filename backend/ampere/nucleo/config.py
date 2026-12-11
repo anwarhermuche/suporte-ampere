@@ -65,6 +65,10 @@ class Config(BaseSettings):
     # recusa com 403 quem não o traz, menos o `GET /health`. Vazio desliga a conferência.
     bff_segredo: str = ""
 
+    # Prompts: com o Langfuse configurado, o texto vem do rótulo `production` dele e o arquivo
+    # em ampere/prompts é o fallback (ver docs/adr/0011). False usa sempre o arquivo.
+    prompts_do_langfuse: bool = True
+
 
 @cache
 def config() -> Config:
