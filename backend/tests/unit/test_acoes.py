@@ -41,6 +41,13 @@ def test_store_de_pedidos_so_enxerga_pedidos_do_cliente_atual():
     assert store.obter("cli_bruno", "P2").produto == "Notebook"
 
 
+def test_store_de_pedidos_acha_o_pedido_com_o_id_em_minusculas():
+    # O Cliente escreve "p1001" e o modelo às vezes repassa assim para a Ação.
+    store = StoreDePedidosEmMemoria(PEDIDOS)
+
+    assert store.obter("cli_ana", "p1").id == "P1"
+
+
 def test_store_de_pedidos_devolve_o_nome_do_cadastro_do_cliente():
     ana = Cliente(id="cli_ana", nome="Ana Ribeiro", email="ana@exemplo.com")
     store = StoreDePedidosEmMemoria(PEDIDOS, clientes=[ana])

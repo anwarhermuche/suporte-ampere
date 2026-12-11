@@ -15,3 +15,11 @@ def test_nome_do_cliente_vem_do_cadastro(pool):
 
     assert store.nome_do_cliente("cli_carla") == "Carla Menezes"
     assert store.nome_do_cliente("cli_desconhecido") is None
+
+
+def test_pedido_e_achado_com_o_id_em_minusculas(pool):
+    with pool.connection() as conn:
+        semear(conn)
+    store = StoreDePedidosPostgres(pool)
+
+    assert store.obter("cli_ana", "p1001").id == "P1001"

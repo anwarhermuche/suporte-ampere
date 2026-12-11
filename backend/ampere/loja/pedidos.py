@@ -1,7 +1,7 @@
 """Clientes, Pedidos e Reembolsos da Loja: os modelos e dois stores (em memória e Postgres).
 
 Todo acesso a Pedido recebe o id do Cliente, então um Cliente nunca enxerga o Pedido de
-outro, nem por engano do modelo.
+outro, nem por engano do modelo. O id do Pedido vale em maiúsculas ou minúsculas ("p1001").
 """
 
 from dataclasses import dataclass, field
@@ -86,7 +86,7 @@ class StoreDePedidosEmMemoria:
         return [p for p in self._pedidos if p.cliente_id == cliente_id]
 
     def obter(self, cliente_id: str, pedido_id: str) -> Pedido | None:
-        return next((p for p in self.listar(cliente_id) if p.id == pedido_id), None)
+        return next((p for p in self.listar(cliente_id) if p.id == pedido_id.upper()), None)
 
     def reembolsos_recentes(self, cliente_id: str, *, dias: int = 30) -> list[Reembolso]:
         limite = datetime.now(UTC) - timedelta(days=dias)
@@ -135,7 +135,7 @@ class StoreDePedidosPostgres:
     def obter(self, cliente_id: str, pedido_id: str) -> Pedido | None:
         pedidos = self._pedidos(
             f"SELECT {self.COLUNAS_DO_PEDIDO} FROM pedidos WHERE cliente_id = %s AND id = %s",
-            (cliente_id, pedido_id),
+            (cliente_id, pedido_id.upper()),
         )
         return pedidos[0] if pedidos else None
 
