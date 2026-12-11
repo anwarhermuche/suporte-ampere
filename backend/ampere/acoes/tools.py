@@ -23,7 +23,7 @@ from langgraph.types import interrupt
 
 from ampere.acoes.reembolso import DecisaoGravada, motivo_para_recusar
 from ampere.acoes.ticket import StoreDeTickets, abrir_ticket
-from ampere.loja.pedidos import Pedido, Reembolso, StoreDePedidos, formatar_reais
+from ampere.loja.pedidos import Pedido, Reembolso, StoreDePedidos, formatar_reais, resumo_com_idade
 from ampere.rag.busca import Retriever, formatar_chunks
 
 NOMES_DAS_ACOES = (
@@ -69,7 +69,7 @@ def criar_tools(
         """Consulta o status, o produto e o valor de um Pedido do Cliente atual pelo número."""
         anunciar("consultar_pedido", {"pedido_id": pedido_id})
         pedido = pedido_do_cliente(pedido_id)
-        return pedido.resumo() if pedido else _nao_encontrado(pedido_id)
+        return resumo_com_idade(pedido) if pedido else _nao_encontrado(pedido_id)
 
     @tool
     def consultar_base_de_conhecimento(pergunta: str) -> str:

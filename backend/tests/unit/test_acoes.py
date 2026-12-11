@@ -1,5 +1,6 @@
 """Ações: Pedidos, Gate de Aprovação do Reembolso e Ticket (sem grafo, sem banco)."""
 
+from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 
@@ -7,7 +8,13 @@ from langchain_core.messages import AIMessage, HumanMessage
 
 from ampere.acoes.reembolso import avaliar_gate, motivo_para_recusar
 from ampere.acoes.ticket import ResumoDoTicket, StoreDeTicketsEmMemoria, abrir_ticket
-from ampere.loja.pedidos import Cliente, Pedido, Reembolso, StoreDePedidosEmMemoria
+from ampere.loja.pedidos import (
+    Cliente,
+    Pedido,
+    Reembolso,
+    StoreDePedidosEmMemoria,
+    resumo_com_idade,
+)
 from ampere.nucleo.falsos import JevFalso, ModeloFalso
 
 JANELA = {"janela_dias": 30, "limiar": 0.5}
@@ -175,6 +182,14 @@ def test_resumo_do_pedido_usa_o_formato_que_o_cliente_le():
     assert notebook.resumo() == (
         "Pedido P2: Notebook (notebooks), R$ 4.899,90, status em transporte, feito em 01/09/2026"
     )
+
+
+def test_resumo_com_idade_conta_os_dias_desde_a_compra_no_horario_de_brasilia():
+    # O agente não sabe que dia é hoje: sem os dias, ele não calcula prazo nenhum.
+    hoje = (datetime.now(UTC) - timedelta(hours=3)).date()
+    pedido = replace(PEDIDOS[0], data=hoje - timedelta(days=7))
+
+    assert resumo_com_idade(pedido) == f"{pedido.resumo()} (há 7 dias)"
 
 
 def test_store_de_pedidos_recusa_o_segundo_reembolso_do_mesmo_pedido():

@@ -177,3 +177,10 @@ class StoreDePedidosPostgres:
 def listar_clientes(pool: ConnectionPool) -> list[Cliente]:
     with pool.connection() as conn, conn.cursor(row_factory=class_row(Cliente)) as cur:
         return cur.execute("SELECT id, nome, email FROM clientes ORDER BY nome").fetchall()
+
+
+def resumo_com_idade(pedido: Pedido) -> str:
+    """O resumo mais os dias desde a compra, no horário de Brasília (UTC-3, sem horário de
+    verão). O agente não sabe que dia é hoje: sem isso, não calcula prazo nenhum."""
+    hoje = (datetime.now(UTC) - timedelta(hours=3)).date()
+    return f"{pedido.resumo()} (há {(hoje - pedido.data).days} dias)"
